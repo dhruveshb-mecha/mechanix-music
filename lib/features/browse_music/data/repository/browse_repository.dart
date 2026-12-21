@@ -10,4 +10,8 @@ abstract class BrowseRepository {
     int offset = 0,
     int limit = Constants.pageSize,
   });
+
+  /// All the audio files directly in [directoryPath], in list order (the
+  /// queue when one of them is played).
+  Future<List<String>> listAudioFiles(String directoryPath);
 }

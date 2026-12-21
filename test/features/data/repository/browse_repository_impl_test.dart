@@ -218,4 +218,26 @@ void main() {
       },
     );
   });
+
+  group('listAudioFiles', () {
+    test('lists every audio file of the folder, in list order', () async {
+      for (var i = 25; i >= 1; i--) {
+        await touch('/music/track${i.toString().padLeft(2, '0')}.mp3');
+      }
+      await touch('/music/notes.txt');
+      await touch('/music/.hidden.mp3');
+      await fs.directory('/music/sub').create(recursive: true);
+
+      final files = await repository.listAudioFiles('/music');
+
+      // More than one page (20), folders and other files left out.
+      expect(files, hasLength(25));
+      expect(files.first, '/music/track01.mp3');
+      expect(files.last, '/music/track25.mp3');
+    });
+
+    test('returns empty when the directory does not exist', () async {
+      expect(await repository.listAudioFiles('/missing'), isEmpty);
+    });
+  });
 }

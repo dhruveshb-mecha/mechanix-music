@@ -19,47 +19,166 @@
   "localFile": "Local File",
   "unknown": "Unknown",
 
-  "noSelection": "No selection",
   "noTracksAvailable": "No music tracks available",
   "noFilesFound": "No audio files or folders found",
+  "folderLoadFailed": "Couldn't open this folder",
+  "rootDrive": "Root (/)",
   "retry": "Retry",
-
-  "tooltipCancel": "Cancel selection",
-  "tooltipSelectAll": "Select all",
-  "tooltipSave": "Save to library",
-
-  "selectedCount": "{count} selected",
-  "@selectedCount": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-
-  "savingSongs": "Saving {count} song(s) to library...",
-  "@savingSongs": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-
-  "queuedSongs": "Queued {count} song(s) for library import",
-  "@queuedSongs": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
 
   "errorSyncFailed": "Failed to sync the music library.",
   "errorLoadFailed": "Failed to load tracks.",
   "errorAddSongsFailed": "Failed to add selected songs.",
   "errorUnknown": "Something went wrong",
   "errorOccurred": "An error occurred",
-  "errorPlaybackFileDeleted": "File is deleted",
-  "errorPlaybackUnknown": "Something went wrong"
+  "errorPlaybackFileDeleted": "Song file not found",
+  "errorPlaybackUnknown": "Something went wrong",
+
+  "appTitle": "Music",
+  "startPlaying": "Start playing...",
+  "artist": "Artist",
+  "playingNext": "Playing next",
+  "allTracks": "All Tracks",
+  "playlist": "Playlist",
+
+  "playNext": "Play next",
+  "addToQueue": "Add to queue",
+  "editQueue": "Edit queue",
+  "doneEditing": "Done",
+  "removeFromQueue": "Remove from queue",
+  "alreadyInQueue": "This song is already in queue",
+  "alreadyInPlaylist": "This song is already in the playlist",
+  "sortBy": "Sort by",
+  "sortTitle": "Title",
+  "sortArtist": "Artist",
+  "sortDateAdded": "Date added",
+  "sortDuration": "Duration",
+  "addToPlaylist": "Add to playlist",
+  "addToFavourite": "Add to favourite",
+  "removeFromFavourite": "Remove from favourite",
+  "share": "Share",
+  "setSleepTimer": "Set sleep timer",
+  "cancel": "Cancel",
+  "save": "Save",
+  "newPlaylist": "New playlist",
+  "playlistName": "Playlist name",
+  "noPlaylists": "Tap + to create a playlist",
+  "allTracksEmpty": "Copy songs into ~/Music and they’ll appear here",
+  "searchNoResults": "No results for “{query}”",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "scanningProgress": "Scanning music… {done} of {total}",
+  "@scanningProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "endOfTrack": "End of track",
+  "filePathCopied": "File path copied",
+  "playlistsUpdated": "Playlists updated",
+  "sleepTimerOff": "Sleep timer off",
+  "tracksCount": "{count} tracks",
+  "@tracksCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesCount": "{count} minutes",
+  "@minutesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playingNextSong": "Playing next: {title}",
+  "@playingNextSong": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToQueue": "Added to queue: {title}",
+  "@addedToQueue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepTimerSet": "Sleep timer: {option}",
+  "@sleepTimerSet": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+
+  "playlists": "Playlists",
+  "createPlaylist": "Create playlist",
+  "renamePlaylist": "Rename playlist",
+  "remove": "Remove",
+  "addTracksTo": "Add tracks to {name}",
+  "@addTracksTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "playlistNameTaken": "A playlist named {name} already exists",
+  "@playlistNameTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
+  "deletePlaylistQuestion": "Delete {name}?",
+  "@deletePlaylistQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePlaylistFailed": "Failed to delete {name}",
+  "@deletePlaylistFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+
+  "searchHint": "Search tracks, artists or playlist",
+  "noTracksFound": "No tracks available",
+  "recent": "Recent",
+
+  "audioOutputDevice": "Audio output device",
+  "thisDeviceOutput": "Comet",
+  "noAudioOutputs": "No audio output devices found",
+  "audioOutputFailed": "Could not switch the audio output",
+
+  "errorLibraryOpenFailed": "Could not open the music library",
+  "favouriteFailed": "Could not update Favourites",
+  "playlistsLoadFailed": "Could not load playlists",
+  "playlistSaveFailed": "Could not save the playlist",
+  "playlistCreateFailed": "Could not create a playlist",
+  "audioServiceUnavailable": "Could not reach the sound service"
 }

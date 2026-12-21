@@ -127,6 +127,15 @@ class BrowseRepositoryImpl implements BrowseRepository {
   }
 
   @override
+  Future<List<String>> listAudioFiles(String directoryPath) async {
+    final entries = await _loadDirectoryEntries(directoryPath);
+    return [
+      for (final entry in entries)
+        if (!entry.isDirectory) entry.path,
+    ];
+  }
+
+  @override
   Future<({List<FileSystemEntry> entries, bool hasMore})> listDirectory(
     String directoryPath, {
     int offset = 0,

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
 import 'package:mechanix_music/l10n/music_localizations.dart';
+import 'package:widgets/widgets.dart';
 
+/// Shown when the open folder could not be listed, with a retry button.
 class FolderErrorState extends StatelessWidget {
   final String error;
   final VoidCallback onRetry;
@@ -14,32 +15,32 @@ class FolderErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
+            Icon(Icons.error_outline, size: 48, color: colorScheme.error),
             const SizedBox(height: 16),
             Text(
               error,
-              style: const TextStyle(
-                color: MusicColors.titleColor,
-                fontSize: 16,
-              ),
               textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 20),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: MusicColors.bottomBarBg,
-                foregroundColor: MusicColors.titleColor,
-                side: const BorderSide(color: MusicColors.borderColor),
+            MechanixButton.outline(
+              key: const ValueKey('browse_folder_retry'),
+              size: ButtonSize.medium,
+              labelText: Text(
+                AppLocalizations.of(context)!.retry.toUpperCase(),
               ),
               onPressed: onRetry,
-              child: Text(localizations!.retry),
             ),
           ],
         ),

@@ -18,20 +18,3 @@ class BrowseFolderNavigate extends BrowseFolderEvent {
   final String path;
   const BrowseFolderNavigate(this.path);
 }
-
-/// Set selection mode: provide a path to enter mode, or null to exit mode.
-class BrowseFolderSetSelectionMode extends BrowseFolderEvent {
-  final String? path;
-  const BrowseFolderSetSelectionMode({this.path});
-}
-
-/// Toggle the selection state for a single file path.
-class BrowseFolderToggleSelection extends BrowseFolderEvent {
-  final String path;
-  const BrowseFolderToggleSelection(this.path);
-}
-
-/// Select or deselect all audio files in the current directory.
-class BrowseFolderSelectAll extends BrowseFolderEvent {
-  const BrowseFolderSelectAll();
-}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
 
+/// A section title of the Browse tab (e.g. "Hard Drive").
 class BrowseSectionHeader extends StatelessWidget {
   const BrowseSectionHeader({super.key, required this.title});
 
@@ -8,14 +8,13 @@ class BrowseSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(left: 20, top: 16, bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          color: MusicColors.timeLabelColor,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
         ),
       ),
     );

@@ -33,15 +33,25 @@ class _BrowseMusicState extends State<BrowseMusic> {
     }
   }
 
-  void _onFolderTap(BrowseFolderItem item) {
+  void _onFolderTap(BrowseFolderItem item, {String? title}) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => FolderContentsScreen(
           initialPath: item.path,
-          folderName: item.title,
+          folderName: title ?? item.title,
         ),
       ),
+    );
+  }
+
+  Widget _driveTile(BrowseFolderItem drive, AppLocalizations localizations) {
+    // The repository names the root in English; show it localised.
+    final title = drive.path == '/' ? localizations.rootDrive : drive.title;
+    return BrowseFolderTile(
+      icon: drive.icon,
+      title: title,
+      onTap: () => _onFolderTap(drive, title: title),
     );
   }
 
@@ -51,6 +61,7 @@ class _BrowseMusicState extends State<BrowseMusic> {
     final quickAccessFolders = buildBrowseFolderOptions(localizations);
 
     return ListView(
+      key: const ValueKey('browse_music_list'),
       padding: EdgeInsets.zero,
       children: [
         // Quick-access folders
@@ -64,12 +75,7 @@ class _BrowseMusicState extends State<BrowseMusic> {
         // Hard Drive section
         if (_drives.isNotEmpty) ...[
           BrowseSectionHeader(title: localizations.hardDrive),
-          for (final drive in _drives)
-            BrowseFolderTile(
-              icon: drive.icon,
-              title: drive.title,
-              onTap: () => _onFolderTap(drive),
-            ),
+          for (final drive in _drives) _driveTile(drive, localizations),
         ],
       ],
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
 
+/// Shown at the end of the list while the next page loads.
 class FolderLoadMoreIndicator extends StatelessWidget {
   const FolderLoadMoreIndicator({super.key});
 
@@ -8,11 +8,7 @@ class FolderLoadMoreIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 16),
-      child: Center(
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(MusicColors.titleColor),
-        ),
-      ),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 }

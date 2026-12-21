@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 import 'package:mechanix_music/core/utils/enums.dart';
+import 'package:mechanix_music/features/music/data/models/scan_progress.dart';
 import 'package:mechanix_music/features/music/data/models/song_model.dart';
 
 sealed class SongState extends Equatable {
@@ -21,15 +24,52 @@ final class SongLoaded extends SongState {
   final List<SongModel> songs;
   final bool hasMore;
   final bool isLoadingMore;
+  final SongSort sort;
+
+  /// Songs in the library.
+  final int totalCount;
+
+  /// Scan progress; null when not scanning.
+  final ScanProgress? scan;
 
   const SongLoaded({
     required this.songs,
     required this.hasMore,
     this.isLoadingMore = false,
+    this.sort = SongSort.title,
+    this.totalCount = 0,
+    this.scan,
   });
 
+  /// Library songs not loaded yet.
+  int get unloadedCount => math.max(0, totalCount - songs.length);
+
+  SongLoaded copyWith({
+    List<SongModel>? songs,
+    bool? hasMore,
+    bool? isLoadingMore,
+    int? totalCount,
+    Object? scan = _keep,
+  }) => SongLoaded(
+    songs: songs ?? this.songs,
+    hasMore: hasMore ?? this.hasMore,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    sort: sort,
+    totalCount: totalCount ?? this.totalCount,
+    scan: scan == _keep ? this.scan : scan as ScanProgress?,
+  );
+
+  static const _keep = Object();
+
   @override
-  List<Object?> get props => [songs, hasMore, isLoadingMore];
+  List<Object?> get props => [
+    songs,
+    hasMore,
+    isLoadingMore,
+    sort,
+    totalCount,
+    scan,
+  ];
 }
 
 final class SongError extends SongState {

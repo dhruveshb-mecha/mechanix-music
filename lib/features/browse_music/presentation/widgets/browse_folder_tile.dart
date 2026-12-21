@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
+import 'package:widgets/widgets.dart';
 
+/// A quick-access folder or drive of the Browse tab.
 class BrowseFolderTile extends StatelessWidget {
   const BrowseFolderTile({
     super.key,
@@ -15,39 +16,28 @@ class BrowseFolderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      splashColor: const Color(0x1AFFFFFF),
-      highlightColor: const Color(0x0DFFFFFF),
-      child: SizedBox(
-        height: 64,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              Icon(icon, size: 24, color: MusicColors.appTitleColor),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: MusicColors.titleColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right,
-                size: 24,
-                color: MusicColors.appTitleColor,
-              ),
-            ],
-          ),
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return MechanixListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      leadingWidgets: [Icon(icon, size: 24, color: colorScheme.onSurface)],
+      label: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: colorScheme.onSurface,
         ),
       ),
+      trailingWidgets: [
+        Icon(
+          Icons.chevron_right,
+          size: 24,
+          color: colorScheme.onSurfaceVariant,
+        ),
+      ],
+      onTap: onTap,
     );
   }
 }

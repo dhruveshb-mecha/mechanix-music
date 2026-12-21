@@ -22,7 +22,6 @@ FileSystemEntry entry(String name, {bool isDirectory = false, String? path}) =>
 final fileA = entry('a.mp3');
 final fileB = entry('b.mp3');
 final fileC = entry('c.mp3');
-final subDir = entry('sub', isDirectory: true, path: '/music/sub');
 
 const dirPath = '/music';
 const dirName = 'music';
@@ -180,15 +179,11 @@ void main() {
 
   group('BrowseFolderNavigate', () {
     blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'resets state, clears selection, and loads the new directory',
+      'resets state and loads the new directory',
       setUp: () =>
           stubList('/music/sub', offset: 0, entries: [fileC], hasMore: false),
       build: buildBloc,
-      seed: () => base.copyWith(
-        entries: [fileA, fileB],
-        isSelectionMode: true,
-        selectedPaths: {fileA.path},
-      ),
+      seed: () => base.copyWith(entries: [fileA, fileB]),
       act: (bloc) => bloc.add(const BrowseFolderNavigate('/music/sub')),
       expect: () => [
         const BrowseFolderState(
@@ -248,106 +243,29 @@ void main() {
     );
   });
 
-  group('BrowseFolderSetSelectionMode', () {
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'enters selection mode with the provided path',
-      build: buildBloc,
-      act: (bloc) =>
-          bloc.add(const BrowseFolderSetSelectionMode(path: '/music/a.mp3')),
-      expect: () => [
-        base.copyWith(isSelectionMode: true, selectedPaths: {'/music/a.mp3'}),
-      ],
-    );
+  group('audioFiles', () {
+    test('lists all the audio files of the folder, not only the loaded '
+        'page', () async {
+      when(
+        () => repository.listAudioFiles(dirPath),
+      ).thenAnswer((_) async => [fileA.path, fileB.path, fileC.path]);
+      final bloc = buildBloc();
+      addTearDown(bloc.close);
+
+      expect(await bloc.audioFiles(), [fileA.path, fileB.path, fileC.path]);
+    });
 
     blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'exits selection mode when no path is provided',
-      build: buildBloc,
-      seed: () =>
-          base.copyWith(isSelectionMode: true, selectedPaths: {'/music/a.mp3'}),
-      act: (bloc) => bloc.add(const BrowseFolderSetSelectionMode()),
-      expect: () => [
-        base.copyWith(isSelectionMode: false, selectedPaths: const {}),
-      ],
-    );
-  });
-
-  group('BrowseFolderToggleSelection', () {
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'adds a path and turns on selection mode',
-      build: buildBloc,
-      act: (bloc) =>
-          bloc.add(const BrowseFolderToggleSelection('/music/a.mp3')),
-      expect: () => [
-        base.copyWith(isSelectionMode: true, selectedPaths: {'/music/a.mp3'}),
-      ],
-    );
-
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'removes the last path and turns off selection mode',
-      build: buildBloc,
-      seed: () =>
-          base.copyWith(isSelectionMode: true, selectedPaths: {'/music/a.mp3'}),
-      act: (bloc) =>
-          bloc.add(const BrowseFolderToggleSelection('/music/a.mp3')),
-      expect: () => [
-        base.copyWith(isSelectionMode: false, selectedPaths: const {}),
-      ],
-    );
-
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'removes one path while others remain selected',
+      'falls back to the loaded files when listing fails',
+      setUp: () => when(
+        () => repository.listAudioFiles(any()),
+      ).thenThrow(Exception('disk error')),
       build: buildBloc,
       seed: () => base.copyWith(
-        isSelectionMode: true,
-        selectedPaths: {'/music/a.mp3', '/music/b.mp3'},
+        entries: [fileA, entry('sub', isDirectory: true), fileB],
       ),
-      act: (bloc) =>
-          bloc.add(const BrowseFolderToggleSelection('/music/a.mp3')),
-      expect: () => [
-        base.copyWith(isSelectionMode: true, selectedPaths: {'/music/b.mp3'}),
-      ],
-    );
-  });
-
-  group('BrowseFolderSelectAll', () {
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'selects every audio file (ignoring directories)',
-      build: buildBloc,
-      seed: () => base.copyWith(entries: [subDir, fileA, fileB]),
-      act: (bloc) => bloc.add(const BrowseFolderSelectAll()),
-      expect: () => [
-        base.copyWith(
-          entries: [subDir, fileA, fileB],
-          isSelectionMode: true,
-          selectedPaths: {fileA.path, fileB.path},
-        ),
-      ],
-    );
-
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'deselects everything when all audio files are already selected',
-      build: buildBloc,
-      seed: () => base.copyWith(
-        entries: [fileA, fileB],
-        isSelectionMode: true,
-        selectedPaths: {fileA.path, fileB.path},
-      ),
-      act: (bloc) => bloc.add(const BrowseFolderSelectAll()),
-      expect: () => [
-        base.copyWith(
-          entries: [fileA, fileB],
-          isSelectionMode: false,
-          selectedPaths: const {},
-        ),
-      ],
-    );
-
-    blocTest<BrowseFolderBloc, BrowseFolderState>(
-      'does nothing when there are no audio files',
-      build: buildBloc,
-      seed: () => base.copyWith(entries: [subDir]),
-      act: (bloc) => bloc.add(const BrowseFolderSelectAll()),
-      expect: () => const <BrowseFolderState>[],
+      verify: (bloc) async =>
+          expect(await bloc.audioFiles(), [fileA.path, fileB.path]),
     );
   });
 }

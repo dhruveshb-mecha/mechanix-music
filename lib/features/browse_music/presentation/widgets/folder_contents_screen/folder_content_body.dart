@@ -1,9 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
 import 'package:mechanix_music/features/browse_music/bloc/browse_folder_bloc.dart';
 import 'package:mechanix_music/features/browse_music/bloc/browse_folder_event.dart';
 import 'package:mechanix_music/features/browse_music/bloc/browse_folder_state.dart';
+import 'package:mechanix_music/l10n/music_localizations.dart';
 
 import 'folder_audio_tile.dart';
 import 'folder_directory_tile.dart';
@@ -52,17 +54,13 @@ class _FolderContentsBodyState extends State<FolderContentsBody> {
     final state = widget.state;
 
     if (state.isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(MusicColors.titleColor),
-        ),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (state.error != null) {
       final bloc = context.read<BrowseFolderBloc>();
       return FolderErrorState(
-        error: state.error!,
+        error: AppLocalizations.of(context)!.folderLoadFailed,
         onRetry: () => bloc.add(const BrowseFolderLoad()),
       );
     }
@@ -71,23 +69,27 @@ class _FolderContentsBodyState extends State<FolderContentsBody> {
       return const FolderEmptyState();
     }
 
-    return ListView.builder(
-      controller: _scrollController,
-      itemCount: state.entries.length + (state.hasMore ? 1 : 0),
-      itemExtent: 72,
-      itemBuilder: (context, index) {
-        if (index == state.entries.length) {
-          return const FolderLoadMoreIndicator();
-        }
+    return ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(
+        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
+      ),
+      child: ListView.builder(
+        controller: _scrollController,
+        itemCount: state.entries.length + (state.hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == state.entries.length) {
+            return const FolderLoadMoreIndicator();
+          }
 
-        final entry = state.entries[index];
+          final entry = state.entries[index];
 
-        if (entry.isDirectory) {
-          return FolderDirectoryTile(key: ValueKey(entry.path), entry: entry);
-        } else {
-          return FolderAudioTile(key: ValueKey(entry.path), entry: entry);
-        }
-      },
+          if (entry.isDirectory) {
+            return FolderDirectoryTile(key: ValueKey(entry.path), entry: entry);
+          } else {
+            return FolderAudioTile(key: ValueKey(entry.path), entry: entry);
+          }
+        },
+      ),
     );
   }
 }

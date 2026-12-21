@@ -4,151 +4,130 @@ import 'package:integration_test/integration_test.dart';
 import 'package:mechanix_music/features/browse_music/presentation/screens/folder_contents_screen.dart';
 import 'package:mechanix_music/features/browse_music/presentation/widgets/browse_folder_tile.dart';
 import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/folder_audio_tile.dart';
-import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/folder_directory_tile.dart';
 import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/folder_content_body.dart';
-import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/folder_content_bottom_bar.dart';
-import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/selection_header.dart';
+import 'package:mechanix_music/features/browse_music/presentation/widgets/folder_contents_screen/folder_directory_tile.dart';
+import 'package:mechanix_music/features/music/presentation/widgets/music/music_mini_player.dart';
 
 import 'test_helper.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // Scoped finders: the same texts also appear elsewhere (e.g. the
+  // navigation bar labels, the Browse list under the folder screen).
+  final tabTitle = find.byKey(const ValueKey('music_app_bar_title'));
+  final breadcrumb = find.byKey(const ValueKey('browse_folder_title'));
+  final backButton = find.byKey(const ValueKey('browse_folder_back_button'));
+  final folderScreen = find.byType(FolderContentsScreen);
+
+  Finder inBreadcrumb(String text) =>
+      find.descendant(of: breadcrumb, matching: find.text(text));
+
+  /// Waits until the open folder has finished loading.
+  Future<void> waitForFolder(WidgetTester tester, String reason) =>
+      TestHelper.pumpUntil(
+        tester,
+        () =>
+            folderScreen.evaluate().isNotEmpty &&
+            find
+                .descendant(
+                  of: find.byType(FolderContentsBody),
+                  matching: find.byType(CircularProgressIndicator),
+                )
+                .evaluate()
+                .isEmpty,
+        reason: reason,
+      );
+
+  Future<void> openHome(WidgetTester tester) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BrowseFolderTile),
+        matching: find.text('Home'),
+      ),
+    );
+    await waitForFolder(tester, 'Home to open');
+  }
+
   group('Browse tab', () {
     testWidgets('full browse flow', (tester) async {
-      // ── Launch & open Browse tab ──────────────────────────────────────────
+      // ── Launch & open the Browse tab ──────────────────────────────────
       await TestHelper.launchApp(tester);
-      await TestHelper.tapTab(tester, TestHelper.browseTab);
-      await TestHelper.pumpUntil(
-        tester,
-        () => find.byType(BrowseFolderTile).evaluate().isNotEmpty,
-        reason: 'browse folder list to appear',
-      );
+      await TestHelper.openBrowse(tester);
 
-      // --- Quick-access folders ---
-      expect(find.text('Browse music folders'), findsOneWidget);
-      expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Recents'), findsOneWidget);
-      expect(find.text('Downloads'), findsOneWidget);
-      expect(find.text('Documents'), findsOneWidget);
-
-      // ── Open Home folder ──────────────────────────────────────────────────
-      await tester.tap(find.text('Home'));
-      await TestHelper.pumpUntil(
-        tester,
-        () => find.byType(FolderContentsScreen).evaluate().isNotEmpty,
-        reason: 'folder contents screen to open',
-      );
-      await TestHelper.pumpUntil(
-        tester,
-        () => find
-            .descendant(
-              of: find.byType(FolderContentsScreen),
-              matching: find.byType(CircularProgressIndicator),
-            )
-            .evaluate()
-            .isEmpty,
-        reason: 'folder load to finish',
-      );
-
-      // --- Breadcrumb header visible ---
-      expect(find.byType(FolderContentsScreen), findsOneWidget);
-      expect(find.text('Browse music'), findsOneWidget);
-      expect(find.byType(FolderContentsBody), findsOneWidget);
-      expect(find.byType(FolderContentBottomBar), findsOneWidget);
-
-      // ── Folder Bottom Bar back button navigates up/back ───────────────────
-      final backButton = TestHelper.findMusicButton('assets/icons/back.png');
-      expect(backButton, findsOneWidget);
-
-      // Dynamically test navigating to a subdirectory if one exists, then going up
-      final dirTiles = find.byType(FolderDirectoryTile);
-      if (dirTiles.evaluate().isNotEmpty) {
-        final firstDir = dirTiles.first;
-        final dirWidget = tester.widget<FolderDirectoryTile>(firstDir);
-        final dirName = dirWidget.entry.name;
-
-        // Go down
-        await tester.tap(firstDir);
-        await tester.pumpAndSettle();
-
-        // Verify sub-folder loaded
-        expect(find.text(dirName), findsWidgets);
-
-        // Go back up using the bottom bar back button
-        await tester.tap(backButton);
-        await tester.pumpAndSettle();
-
-        // Should be back at parent directory (Home)
-        expect(find.byType(FolderContentsScreen), findsOneWidget);
+      // The key is on the title Text itself.
+      expect(tester.widget<Text>(tabTitle).data, 'Browse music folders');
+      for (final name in ['Home', 'Recents', 'Downloads', 'Documents']) {
+        expect(
+          find.descendant(
+            of: find.byType(BrowseFolderTile),
+            matching: find.text(name),
+          ),
+          findsOneWidget,
+          reason: '$name shortcut',
+        );
       }
 
-      // Tap bottom back button at the root folder level to pop the screen
+      // ── Open Home: breadcrumb in the app bar ───────────────────────────
+      await openHome(tester);
+      expect(folderScreen, findsOneWidget);
+      expect(inBreadcrumb('Browse music'), findsOneWidget);
+      expect(inBreadcrumb('Home'), findsOneWidget);
+      expect(backButton, findsOneWidget);
+
+      // ── Into a sub-folder and back up ──────────────────────────────────
+      final dirTiles = find.byType(FolderDirectoryTile);
+      if (dirTiles.evaluate().isNotEmpty) {
+        final dirName = tester
+            .widget<FolderDirectoryTile>(dirTiles.first)
+            .entry
+            .name;
+
+        await tester.tap(dirTiles.first);
+        await TestHelper.pumpUntil(
+          tester,
+          () => inBreadcrumb(dirName).evaluate().isNotEmpty,
+          reason: 'sub-folder $dirName to open',
+        );
+        await waitForFolder(tester, 'sub-folder to load');
+
+        // Back goes up one folder, not out of the screen.
+        await tester.tap(backButton);
+        await TestHelper.pumpUntil(
+          tester,
+          () => inBreadcrumb(dirName).evaluate().isEmpty,
+          reason: 'back up to Home',
+        );
+        expect(folderScreen, findsOneWidget);
+        expect(inBreadcrumb('Home'), findsOneWidget);
+      }
+
+      // ── Playing a file keeps the folder open, with the mini player ─────
+      final audioTiles = find.byType(FolderAudioTile);
+      if (audioTiles.evaluate().isNotEmpty) {
+        await tester.tap(audioTiles.first);
+        await TestHelper.pumpUntil(
+          tester,
+          () => find
+              .descendant(
+                of: folderScreen,
+                matching: find.byType(MusicMiniPlayer),
+              )
+              .evaluate()
+              .isNotEmpty,
+          reason: 'mini player to appear',
+        );
+        expect(folderScreen, findsOneWidget);
+      }
+
+      // ── Back at the opened folder returns to the Browse tab ────────────
       await tester.tap(backButton);
       await TestHelper.pumpUntil(
         tester,
-        () => find.byType(FolderContentsScreen).evaluate().isEmpty,
-        reason: 'to pop back to the browse list',
+        () => folderScreen.evaluate().isEmpty,
+        reason: 'back to the Browse tab',
       );
-
-      expect(find.byType(FolderContentsScreen), findsNothing);
-      expect(find.text('Browse music folders'), findsOneWidget);
-
-      // ── Selection flow (only when audio files are present) ────────────────
-      // Re-open Home for the selection steps.
-      await tester.tap(find.text('Home'));
-      await TestHelper.pumpUntil(
-        tester,
-        () => find.byType(FolderContentsScreen).evaluate().isNotEmpty,
-        reason: 'folder contents screen to open (second time)',
-      );
-      await TestHelper.pumpUntil(
-        tester,
-        () => find
-            .descendant(
-              of: find.byType(FolderContentsScreen),
-              matching: find.byType(CircularProgressIndicator),
-            )
-            .evaluate()
-            .isEmpty,
-        reason: 'folder load to finish (second time)',
-      );
-
-      final audioTiles = find.byType(FolderAudioTile);
-      if (audioTiles.evaluate().isEmpty) {
-        // No audio files on this device — skip selection assertions.
-        return;
-      }
-
-      // --- Long-press enters selection mode ---
-      await tester.longPress(audioTiles.first);
-      await tester.pump(const Duration(milliseconds: 400));
-
-      expect(find.byType(SelectionHeader), findsOneWidget);
-      expect(find.text('1 selected'), findsOneWidget);
-      expect(find.byTooltip('Select all'), findsOneWidget);
-      expect(find.byTooltip('Save to library'), findsOneWidget);
-
-      // --- Select All toggles selection for all items ---
-      await tester.tap(find.byTooltip('Select all'));
-      await tester.pump(const Duration(milliseconds: 400));
-
-      final totalAudioCount = audioTiles.evaluate().length;
-      expect(find.text('$totalAudioCount selected'), findsOneWidget);
-
-      // --- Save to library displays SnackBar and cancels selection mode ---
-      await tester.tap(find.byTooltip('Save to library'));
-      await tester.pump();
-
-      // Verify SnackBar appears (since background is Color(0xFF151515))
-      expect(find.byType(SnackBar), findsWidgets);
-
-      // Settle SnackBar durations
-      await tester.pump(const Duration(seconds: 3));
-
-      // SelectionHeader should be gone and selection mode exited
-      expect(find.byType(SelectionHeader), findsNothing);
-      expect(find.text('Browse music'), findsOneWidget);
+      expect(find.byKey(const ValueKey('browse_music_list')), findsOneWidget);
     });
   });
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:mechanix_music/core/utils/colors.dart';
 import 'package:mechanix_music/l10n/music_localizations.dart';
 import 'package:path/path.dart' as p;
 
-class BreadcrumbsHeader extends StatelessWidget {
+/// "Browse music / Home / Albums": the path from the Browse tab to the open
+/// folder, shown as the folder screen's app bar title. Tapping a segment
+/// goes back to it; the open folder is kept in view.
+class BreadcrumbsHeader extends StatefulWidget {
   final String currentPath;
   final String initialPath;
   final String rootTitle;
@@ -20,6 +22,41 @@ class BreadcrumbsHeader extends StatelessWidget {
   });
 
   @override
+  State<BreadcrumbsHeader> createState() => _BreadcrumbsHeaderState();
+}
+
+class _BreadcrumbsHeaderState extends State<BreadcrumbsHeader> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _showOpenFolder();
+  }
+
+  @override
+  void didUpdateWidget(covariant BreadcrumbsHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentPath != widget.currentPath) _showOpenFolder();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls to the end after layout, so the open folder (the last
+  /// segment) is visible when the path is wider than the app bar.
+  void _showOpenFolder() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     final browseMusicText = localizations!.browseMusicBreadcrumb;
@@ -28,21 +65,21 @@ class BreadcrumbsHeader extends StatelessWidget {
     final segments = <({String name, String path})>[];
     segments.add((name: browseMusicText, path: 'pop'));
 
-    if (currentPath.startsWith(initialPath)) {
-      final relative = currentPath.substring(initialPath.length);
+    if (widget.currentPath.startsWith(widget.initialPath)) {
+      final relative = widget.currentPath.substring(widget.initialPath.length);
       final parts = relative.split('/').where((s) => s.isNotEmpty).toList();
 
-      segments.add((name: rootTitle, path: initialPath));
+      segments.add((name: widget.rootTitle, path: widget.initialPath));
 
-      String current = initialPath;
+      String current = widget.initialPath;
       for (final part in parts) {
         current = p.join(current, part);
         segments.add((name: part, path: current));
       }
     } else {
       segments.add((name: rootText, path: '/'));
-      if (currentPath != '/') {
-        final parts = currentPath
+      if (widget.currentPath != '/') {
+        final parts = widget.currentPath
             .split('/')
             .where((s) => s.isNotEmpty)
             .toList();
@@ -54,63 +91,52 @@ class BreadcrumbsHeader extends StatelessWidget {
       }
     }
 
-    return Container(
-      height: 64,
-      width: double.infinity,
-      alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      decoration: const BoxDecoration(
-        color: Colors.black,
-        border: Border(
-          bottom: BorderSide(color: MusicColors.dividerColor, width: 1),
-        ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: List.generate(segments.length, (index) {
-            final segment = segments[index];
-            final isLast = index == segments.length - 1;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onTap: isLast
-                      ? null
-                      : () {
-                          if (segment.path == 'pop') {
-                            onPop();
-                          } else {
-                            onNavigate(segment.path);
-                          }
-                        },
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: List.generate(segments.length, (index) {
+          final segment = segments[index];
+          final isLast = index == segments.length - 1;
+          final style = theme.textTheme.titleLarge?.copyWith(
+            color: isLast
+                ? colorScheme.onSurface
+                : colorScheme.onSurfaceVariant,
+            fontWeight: isLast ? FontWeight.w500 : FontWeight.w400,
+          );
+
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              GestureDetector(
+                onTap: isLast
+                    ? null
+                    : () {
+                        if (segment.path == 'pop') {
+                          widget.onPop();
+                        } else {
+                          widget.onNavigate(segment.path);
+                        }
+                      },
+                child: Text(segment.name, style: style),
+              ),
+              if (!isLast)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
-                    segment.name,
-                    style: TextStyle(
-                      color: isLast
-                          ? MusicColors.white
-                          : MusicColors.timeLabelColor,
-                      fontSize: 18,
-                      fontWeight: isLast ? FontWeight.w500 : FontWeight.w400,
+                    '/',
+                    style: style?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ),
-                if (!isLast)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      '/',
-                      style: TextStyle(
-                        color: MusicColors.timeLabelColor,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          }),
-        ),
+            ],
+          );
+        }),
       ),
     );
   }

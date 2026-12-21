@@ -21,12 +21,23 @@ class BrowseFolderBloc extends Bloc<BrowseFolderEvent, BrowseFolderState> {
     on<BrowseFolderLoad>(_onLoad);
     on<BrowseFolderLoadMore>(_onLoadMore);
     on<BrowseFolderNavigate>(_onNavigate);
-    on<BrowseFolderSetSelectionMode>(_onSetSelectionMode);
-    on<BrowseFolderToggleSelection>(_onToggleSelection);
-    on<BrowseFolderSelectAll>(_onSelectAll);
   }
 
   final BrowseRepository _repository;
+
+  /// All the audio files of the open folder, in list order, including the
+  /// pages not loaded yet (the queue when one of them is played).
+  Future<List<String>> audioFiles() async {
+    try {
+      return await _repository.listAudioFiles(state.directoryPath);
+    } catch (e) {
+      AppLogger.e('[BrowseFolderBloc] audioFiles failed: $e');
+      return [
+        for (final entry in state.entries)
+          if (!entry.isDirectory) entry.path,
+      ];
+    }
+  }
 
   Future<void> _onLoad(
     BrowseFolderLoad event,
@@ -93,8 +104,6 @@ class BrowseFolderBloc extends Bloc<BrowseFolderEvent, BrowseFolderState> {
         folderName: folderName,
         entries: const [],
         isLoading: true,
-        isSelectionMode: false,
-        selectedPaths: const {},
         clearError: true,
       ),
     );
@@ -117,60 +126,5 @@ class BrowseFolderBloc extends Bloc<BrowseFolderEvent, BrowseFolderState> {
       AppLogger.e('[BrowseFolderBloc] _onNavigate failed: $e');
       emit(state.copyWith(isLoading: false, error: 'Failed to load directory'));
     }
-  }
-
-  void _onSetSelectionMode(
-    BrowseFolderSetSelectionMode event,
-    Emitter<BrowseFolderState> emit,
-  ) {
-    if (event.path != null) {
-      // Enter selection mode with the given path
-      emit(state.copyWith(isSelectionMode: true, selectedPaths: {event.path!}));
-    } else {
-      // Exit selection mode
-      emit(state.copyWith(isSelectionMode: false, selectedPaths: const {}));
-    }
-  }
-
-  void _onToggleSelection(
-    BrowseFolderToggleSelection event,
-    Emitter<BrowseFolderState> emit,
-  ) {
-    final selectedPaths = Set<String>.from(state.selectedPaths);
-
-    if (selectedPaths.contains(event.path)) {
-      selectedPaths.remove(event.path);
-    } else {
-      selectedPaths.add(event.path);
-    }
-
-    emit(
-      state.copyWith(
-        isSelectionMode: selectedPaths.isNotEmpty,
-        selectedPaths: selectedPaths,
-      ),
-    );
-  }
-
-  void _onSelectAll(
-    BrowseFolderSelectAll event,
-    Emitter<BrowseFolderState> emit,
-  ) {
-    final audioPaths = state.entries
-        .where((entry) => !entry.isDirectory)
-        .map((entry) => entry.path)
-        .toSet();
-
-    if (audioPaths.isEmpty) {
-      return;
-    }
-
-    final allSelected = audioPaths.every(state.selectedPaths.contains);
-    emit(
-      state.copyWith(
-        isSelectionMode: !allSelected,
-        selectedPaths: allSelected ? const {} : audioPaths,
-      ),
-    );
   }
 }

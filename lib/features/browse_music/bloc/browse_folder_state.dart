@@ -10,8 +10,6 @@ class BrowseFolderState extends Equatable {
     this.isLoading = false,
     this.isLoadingMore = false,
     this.hasMore = false,
-    this.isSelectionMode = false,
-    this.selectedPaths = const {},
     this.error,
   });
 
@@ -21,8 +19,6 @@ class BrowseFolderState extends Equatable {
   final bool isLoading;
   final bool isLoadingMore;
   final bool hasMore;
-  final bool isSelectionMode;
-  final Set<String> selectedPaths;
   final String? error;
 
   @override
@@ -33,8 +29,6 @@ class BrowseFolderState extends Equatable {
     isLoading,
     isLoadingMore,
     hasMore,
-    isSelectionMode,
-    selectedPaths,
     error,
   ];
 
@@ -45,8 +39,6 @@ class BrowseFolderState extends Equatable {
     bool? isLoading,
     bool? isLoadingMore,
     bool? hasMore,
-    bool? isSelectionMode,
-    Set<String>? selectedPaths,
     String? error,
     bool clearError = false,
   }) {
@@ -57,8 +49,6 @@ class BrowseFolderState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
-      isSelectionMode: isSelectionMode ?? this.isSelectionMode,
-      selectedPaths: selectedPaths ?? this.selectedPaths,
       error: clearError ? null : error ?? this.error,
     );
   }
