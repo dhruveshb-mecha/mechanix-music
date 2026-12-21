@@ -104,8 +104,9 @@ jobs:
       - name: Build music
         run: |
           : "${ELINUX_ENGINE_BASE_URL:?CI_ELINUX_ENGINE_BASE_URL is not set}"
-          echo "[INFO] flutter-elinux engine artifacts from $ELINUX_ENGINE_BASE_URL"
           flutter-elinux pub get
+          eexport PATH="/opt/flutter-elinux/flutter/bin/cache/dart-sdk/bin:$PATH"          
+          dart --version
           flutter-elinux build elinux --release
 
       - name: Package RPM
